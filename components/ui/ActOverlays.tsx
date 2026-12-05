@@ -25,8 +25,8 @@ export function ActOverlays() {
   // Act 3 Tower of 15 floors + 001->640 Counter (36% -> 62%)
   const showAct3 = scrollPercent >= 36 && scrollPercent <= 62;
 
-  // Act 4 Sliding orange-rimmed drawer apartment (64% -> 79%)
-  const showAct4 = scrollPercent >= 64 && scrollPercent <= 79;
+  // Act 4 Sliding orange-rimmed drawer apartment (62% -> 73%)
+  const showAct4 = scrollPercent >= 62 && scrollPercent <= 73;
 
   const formattedDays = String(towerDays).padStart(3, "0");
 

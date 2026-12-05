@@ -6,7 +6,8 @@ import { useScrollProgress } from "./ScrollProvider";
 
 /**
  * Full-screen diagonal #ff3d00 construction-orange wipe crossing the viewport
- * smoothly between 78.5% and 86.5% scroll to bridge Act 4 (night) into Act 5 (light editorial).
+ * smoothly between 72% and 78% scroll so it covers the nocturnal 3D exit and
+ * clears completely before revealing the white "TRABAJO PESADO." editorial section.
  */
 export function OrangeWipeTransition() {
   const { progressRef } = useScrollProgress();

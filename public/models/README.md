@@ -1,9 +1,10 @@
-# Modelos 3D (.glb) con compresión Draco
+# Modelos 3D (.glb)
 
-Colocá en esta carpeta tus modelos optimizados con Draco:
+Modelos 3D integrados en la escena con `useGLTF` de `@react-three/drei` (definidos y precargados en `components/canvas/Models.tsx`):
 
-- `grua.glb` — Grúa torre ubicada junto al edificio (se escala y apoya automáticamente al suelo, y gira suavemente con el scroll).
-- `camion.glb` — Camión de obra que llega por la vía de acceso frontal durante la sección Hero.
+- `grua.glb` — Grúa torre ubicada en el Acto 1 (Hero) y junto a la torre de 15 plantas en el Acto 3.
+- `camion.glb` — Camión de logística en el Acto 1–2 (traslada el cubo "I" por la ruta hacia la obra) y en la vista previa 3D de Flota Propia (Acto 6).
+- `palmera.glb` — Palmeras que bordean ambos laterales de la autopista en el Acto 2.
+- `maquinaria.glb` — Maquinaria pesada (camión volquete de obra) en la plataforma del Acto 1, en el solar de obra del Acto 3 y en el selector de Flota Propia (Acto 6).
 
-Mientras alguno de estos archivos no esté presente en `/public/models/`, la escena renderiza automáticamente una silueta arquitectónica procedural equivalente sin errores.
-Los decodificadores Draco locales se sirven desde `/public/draco/`.
+Los decodificadores Draco locales siguen disponibles en `/public/draco/` en caso de optimizar modelos con compresión Draco en el futuro.

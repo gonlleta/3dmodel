@@ -21,23 +21,24 @@ interface CameraKeyframe {
  * 0.80–1.00: Act 5–6 Diagonal orange wipe into light editorial closing
  */
 const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  // Act 1: Hero + Crane lowering "I" cube
+  // Act 1: Hero + Crane lowering "I" cube onto truck roof
   { progress: 0.0, position: [0.0, 4.1, 10.6], lookAt: [0.0, 3.55, WORLD_Z.TRUCK_CENTER] },
-  { progress: 0.14, position: [1.3, 3.2, 8.6], lookAt: [0.0, 2.75, WORLD_Z.TRUCK_CENTER] },
-  // Act 2: Rotate behind rear doors -> fly through dark interior tunnel -> palm highway
-  { progress: 0.19, position: [0.0, 1.85, 5.1], lookAt: [0.0, 1.82, -2.5] },
-  { progress: 0.24, position: [0.0, 1.82, 1.3], lookAt: [0.0, 1.82, -14.0] },
-  { progress: 0.29, position: [0.0, 2.05, -10.5], lookAt: [0.0, 1.9, -40.0] },
-  { progress: 0.35, position: [0.0, 2.9, -47.0], lookAt: [0.0, 2.4, WORLD_Z.TOWER_SITE] },
-  // Act 3: 15-story tower builds (001 -> 640) + Day-to-Night transition
-  { progress: 0.42, position: [9.4, 4.5, -56.5], lookAt: [0.0, 2.4, WORLD_Z.TOWER_SITE] },
+  { progress: 0.14, position: [1.2, 3.15, 8.6], lookAt: [0.0, 2.7, WORLD_Z.TRUCK_CENTER] },
+  // Act 2: Approach rear truck doors -> fly through dark interior tunnel -> emerge onto sunlit palm highway
+  { progress: 0.19, position: [0.0, 1.93, 5.6], lookAt: [0.0, 1.93, -2.5] },
+  { progress: 0.245, position: [0.0, 1.93, 0.2], lookAt: [0.0, 1.93, -16.0] },
+  { progress: 0.295, position: [0.0, 2.15, -10.8], lookAt: [0.0, 2.0, -40.0] },
+  // Elevate cleanly above palm fronds while exiting the highway toward the tower site
+  { progress: 0.35, position: [0.0, 4.15, -46.5], lookAt: [0.0, 2.6, WORLD_Z.TOWER_SITE] },
+  // Act 3: 15-story tower builds (001 -> 640) + smooth Day-to-Night transition (480 -> 640)
+  { progress: 0.42, position: [9.6, 5.95, -56.5], lookAt: [0.0, 2.8, WORLD_Z.TOWER_SITE] },
   { progress: 0.55, position: [12.0, 6.8, -56.0], lookAt: [0.0, 4.1, WORLD_Z.TOWER_SITE] },
   { progress: 0.615, position: [11.4, 6.5, -55.4], lookAt: [0.2, 4.3, WORLD_Z.TOWER_SITE] },
-  // Act 4: Zoom + zenithal/isometric framing over the pulled-out orange drawer apartment
-  { progress: 0.68, position: [8.4, 10.6, -61.8], lookAt: [4.85, 4.45, WORLD_Z.TOWER_SITE] },
-  { progress: 0.78, position: [7.4, 11.4, -62.5], lookAt: [4.85, 4.45, WORLD_Z.TOWER_SITE] },
-  // Act 5–6: Sweep wide under the orange wipe into editorial closing
-  { progress: 0.86, position: [14.2, 7.6, -52.0], lookAt: [0.0, 3.8, WORLD_Z.TOWER_SITE] },
+  // Act 4: Zoom + zenithal/isometric framing over the pulled-out orange drawer apartment (62%–74%)
+  { progress: 0.67, position: [8.4, 10.6, -61.8], lookAt: [4.85, 4.45, WORLD_Z.TOWER_SITE] },
+  { progress: 0.73, position: [7.4, 11.4, -62.5], lookAt: [4.85, 4.45, WORLD_Z.TOWER_SITE] },
+  // Act 5–6: Sweep wide under the 72%–78% diagonal orange wipe into clean light editorial closing
+  { progress: 0.79, position: [14.2, 7.6, -52.0], lookAt: [0.0, 3.8, WORLD_Z.TOWER_SITE] },
   { progress: 1.0, position: [15.0, 7.8, -50.0], lookAt: [0.0, 3.8, WORLD_Z.TOWER_SITE] },
 ];
 
@@ -90,8 +91,8 @@ export function CameraRig() {
     const { pos, look } = sampleCamera(p);
 
     // Disable pointer parallax inside the narrow truck tunnel; attenuate during Act 4 drawer inspection
-    const inTunnel = p >= 0.18 && p <= 0.31;
-    const inDrawer = p >= 0.63 && p <= 0.8;
+    const inTunnel = p >= 0.175 && p <= 0.3;
+    const inDrawer = p >= 0.62 && p <= 0.745;
     const parallaxAmt = inTunnel ? 0 : inDrawer ? 0.18 : 0.45;
 
     const targetX = pos[0] + state.pointer.x * parallaxAmt;

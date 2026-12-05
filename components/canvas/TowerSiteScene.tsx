@@ -14,11 +14,11 @@ import {
   TOWER_FLOOR_HEIGHT,
   WORLD_Z,
 } from "@/lib/acts";
+import { GruaModel, MaquinariaModel } from "./Models";
 
 const SLAB_H = 0.09;
 const CLEAR_H = TOWER_FLOOR_HEIGHT - SLAB_H;
 const FLOOR_INDICES = Array.from({ length: TOWER_FLOOR_COUNT }, (_, i) => i);
-const CRANE_TIERS = Array.from({ length: 12 }, (_, i) => i);
 
 const COLUMN_XZ: [number, number][] = [
   [-1.72, -1.72],
@@ -53,12 +53,12 @@ export function TowerSiteScene() {
   const windowMatXRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const windowMatZRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const crownRef = useRef<THREE.Group | null>(null);
-  const craneHeadRef = useRef<THREE.Group | null>(null);
+  const cranePivotRef = useRef<THREE.Group | null>(null);
   const towerWarmGlowRef = useRef<THREE.PointLight | null>(null);
 
   const smoothedBuildRef = useRef<number>(0);
   const smoothedNightRef = useRef<number>(0);
-  const smoothedYawRef = useRef<number>(0.4);
+  const smoothedYawRef = useRef<number>(-2.1);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -121,8 +121,13 @@ export function TowerSiteScene() {
         0.92 + eased * 0.08
       );
 
-      // Illuminate warm interior apartment windows smoothly on all 4 facades at night
-      const warmIntensity = night * FLOOR_WARMTH[i] * 1.65;
+      // Progressively illuminate warm interior apartment windows across all 4 facades (Day 480 -> 640)
+      const staggeredNight = THREE.MathUtils.clamp(
+        (night - (i % 5) * 0.055) / 0.72,
+        0,
+        1
+      );
+      const warmIntensity = staggeredNight * FLOOR_WARMTH[i] * 1.9;
       const winMatX = windowMatXRefs.current[i];
       if (winMatX) {
         winMatX.emissiveIntensity = warmIntensity;
@@ -140,23 +145,25 @@ export function TowerSiteScene() {
       if (crownT > 0.01) {
         crownRef.current.position.set(
           0,
-          TOWER_BASE_Y + TOWER_FLOOR_COUNT * TOWER_FLOOR_HEIGHT + (1 - crownT) * 0.3,
+          TOWER_BASE_Y +
+            TOWER_FLOOR_COUNT * TOWER_FLOOR_HEIGHT +
+            (1 - crownT) * 0.3,
           0
         );
         crownRef.current.scale.set(1, Math.max(0.01, crownT), 1);
       }
     }
 
-    // Orange tower crane rotates steadily while building and swings clear in Act 4
-    if (craneHeadRef.current) {
-      const targetYaw = 0.4 + build * Math.PI * 1.4 + drawerSlide * 1.1;
+    // Site GLB tower crane sweeps smoothly over the tower while building and clears the Act 4 drawer
+    if (cranePivotRef.current) {
+      const targetYaw = -2.1 + build * 0.85 + drawerSlide * 0.75;
       smoothedYawRef.current = THREE.MathUtils.damp(
         smoothedYawRef.current,
         targetYaw,
         4.0,
         dt
       );
-      craneHeadRef.current.rotation.y = smoothedYawRef.current;
+      cranePivotRef.current.rotation.y = smoothedYawRef.current;
     }
 
     // Soft warm night-time glow radiating from the finished lit tower
@@ -208,73 +215,22 @@ export function TowerSiteScene() {
         </mesh>
       ))}
 
-      {/* ORANGE SITE TOWER CRANE BESIDE THE BUILDING */}
-      <group position={[-4.5, 0.18, -2.8]}>
-        <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.5, 0.44, 1.5]} />
-          <meshStandardMaterial color="#111827" roughness={0.76} />
-        </mesh>
-
-        {[
-          [-0.26, -0.26],
-          [0.26, -0.26],
-          [-0.26, 0.26],
-          [0.26, 0.26],
-        ].map(([cx, cz], idx) => (
-          <mesh key={`site-chord-${idx}`} position={[cx, 4.5, cz]} castShadow>
-            <boxGeometry args={[0.08, 8.6, 0.08]} />
-            <meshStandardMaterial
-              color="#ff3d00"
-              roughness={0.42}
-              metalness={0.28}
-            />
-          </mesh>
-        ))}
-
-        {CRANE_TIERS.map((tier) => (
-          <group key={`site-tier-${tier}`} position={[0, 0.72 + tier * 0.68, 0]}>
-            <mesh position={[0, 0, 0.26]}>
-              <boxGeometry args={[0.56, 0.05, 0.05]} />
-              <meshStandardMaterial color="#ff3d00" roughness={0.44} />
-            </mesh>
-            <mesh position={[0, 0, -0.26]}>
-              <boxGeometry args={[0.56, 0.05, 0.05]} />
-              <meshStandardMaterial color="#ff3d00" roughness={0.44} />
-            </mesh>
-            <mesh position={[0.26, 0, 0]}>
-              <boxGeometry args={[0.05, 0.05, 0.56]} />
-              <meshStandardMaterial color="#ff3d00" roughness={0.44} />
-            </mesh>
-            <mesh position={[-0.26, 0, 0]}>
-              <boxGeometry args={[0.05, 0.05, 0.56]} />
-              <meshStandardMaterial color="#ff3d00" roughness={0.44} />
-            </mesh>
-          </group>
-        ))}
-
-        <group ref={craneHeadRef} position={[0, 8.95, 0]}>
-          <mesh position={[0.45, -0.1, 0.38]} castShadow>
-            <boxGeometry args={[0.54, 0.52, 0.48]} />
-            <meshStandardMaterial color="#111827" roughness={0.45} />
-          </mesh>
-          <mesh position={[0, 0.72, 0]} castShadow>
-            <coneGeometry args={[0.38, 1.25, 4]} />
-            <meshStandardMaterial color="#ff3d00" roughness={0.42} />
-          </mesh>
-          <mesh position={[3.1, 0.08, 0]} castShadow>
-            <boxGeometry args={[6.8, 0.28, 0.36]} />
-            <meshStandardMaterial color="#ff3d00" roughness={0.42} />
-          </mesh>
-          <mesh position={[-1.25, 0.08, 0]} castShadow>
-            <boxGeometry args={[2.1, 0.24, 0.36]} />
-            <meshStandardMaterial color="#ff3d00" roughness={0.44} />
-          </mesh>
-          <mesh position={[-2.0, 0.22, 0]} castShadow>
-            <boxGeometry args={[0.74, 0.5, 0.64]} />
-            <meshStandardMaterial color="#111827" roughness={0.8} />
-          </mesh>
-        </group>
+      {/* SITE TOWER CRANE GLB BESIDE THE BUILDING */}
+      <group
+        ref={cranePivotRef}
+        position={[-4.8, 0.18, -2.8]}
+        rotation={[0, -2.1, 0]}
+      >
+        <GruaModel scale={0.68} name="site-grua-glb" />
       </group>
+
+      {/* HEAVY CONSTRUCTION MACHINERY GLB STAGED ON THE SITE PODIUM */}
+      <MaquinariaModel
+        position={[4.0, 0.18, 3.3]}
+        rotation={[0, -2.35, 0]}
+        scale={0.78}
+        name="site-maquinaria-glb"
+      />
 
       {/* 15-STORY PROCEDURAL LOW-POLY ARCHITECTURAL TOWER */}
       {FLOOR_INDICES.map((floorIndex) => (

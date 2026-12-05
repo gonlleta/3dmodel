@@ -9,11 +9,11 @@ export function ScrollSections() {
       className="pointer-events-none relative z-10 w-full"
     >
       {/*
-        3D Cinematic Scroll Runway (Acts 1 through 4: 0% -> 80% global scroll).
-        Pointer-events stay disabled here so 3D Html hotspots in Act 4 remain
-        directly hoverable and clickable while Lenis handles smooth scrolling everywhere.
+        3D Cinematic Scroll Runway (Acts 1 through 4: 0% -> ~75% global scroll).
+        Sized so EditorialClosingSection enters right behind the 72%–78% diagonal
+        orange wipe and reveals "TRABAJO PESADO." completely unobstructed once the wipe clears.
       */}
-      <div aria-hidden="true" className="h-[720vh] w-full" />
+      <div aria-hidden="true" className="h-[880vh] w-full" />
 
       {/*
         Acts 5 & 6 (80% -> 100%): Light editorial closing revealed right behind

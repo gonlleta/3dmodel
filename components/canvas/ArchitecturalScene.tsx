@@ -16,16 +16,19 @@ interface ArchitecturalSceneProps {
 }
 
 const DAY_SKY = new THREE.Color("#e8ecef");
-const NIGHT_SKY = new THREE.Color("#091326");
+const NIGHT_SKY = new THREE.Color("#0b1120");
 
 const DAY_SUN = new THREE.Color("#fffcf5");
 const NIGHT_MOON = new THREE.Color("#7aa2f7");
+
+const DAY_AMBIENT = new THREE.Color("#ffffff");
+const NIGHT_AMBIENT = new THREE.Color("#64748b");
 
 const DAY_HEMI_SKY = new THREE.Color("#ffffff");
 const NIGHT_HEMI_SKY = new THREE.Color("#1e3a8a");
 
 const DAY_HEMI_GROUND = new THREE.Color("#cbd5e1");
-const NIGHT_HEMI_GROUND = new THREE.Color("#091326");
+const NIGHT_HEMI_GROUND = new THREE.Color("#0b1120");
 
 export function ArchitecturalScene({
   isMobile = false,
@@ -35,6 +38,7 @@ export function ArchitecturalScene({
   const bgColorRef = useRef<THREE.Color | null>(null);
   const fogRef = useRef<THREE.Fog | null>(null);
   const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const fillLightRef = useRef<THREE.DirectionalLight | null>(null);
   const hemiLightRef = useRef<THREE.HemisphereLight | null>(null);
   const ambientLightRef = useRef<THREE.AmbientLight | null>(null);
 
@@ -60,7 +64,10 @@ export function ArchitecturalScene({
     }
     if (keyLightRef.current) {
       keyLightRef.current.color.lerpColors(DAY_SUN, NIGHT_MOON, n);
-      keyLightRef.current.intensity = THREE.MathUtils.lerp(2.5, 0.65, n);
+      keyLightRef.current.intensity = THREE.MathUtils.lerp(2.5, 0.55, n);
+    }
+    if (fillLightRef.current) {
+      fillLightRef.current.intensity = THREE.MathUtils.lerp(0.75, 0.22, n);
     }
     if (hemiLightRef.current) {
       hemiLightRef.current.color.lerpColors(DAY_HEMI_SKY, NIGHT_HEMI_SKY, n);
@@ -69,12 +76,13 @@ export function ArchitecturalScene({
         NIGHT_HEMI_GROUND,
         n
       );
-      hemiLightRef.current.intensity = THREE.MathUtils.lerp(1.05, 0.36, n);
+      hemiLightRef.current.intensity = THREE.MathUtils.lerp(1.05, 0.3, n);
     }
     if (ambientLightRef.current) {
+      ambientLightRef.current.color.lerpColors(DAY_AMBIENT, NIGHT_AMBIENT, n);
       ambientLightRef.current.intensity = THREE.MathUtils.lerp(
         isMobile ? 0.55 : 0.42,
-        0.18,
+        0.16,
         n
       );
     }
@@ -113,6 +121,7 @@ export function ArchitecturalScene({
 
       {/* Secondary architectural fill light along the tower site */}
       <directionalLight
+        ref={fillLightRef}
         position={[-16, 18, -54]}
         intensity={0.75}
         color="#e2e8f0"

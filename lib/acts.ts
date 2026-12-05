@@ -37,22 +37,22 @@ export const ACTS: ActDefinition[] = [
     index: "04",
     name: "Piso Cajón Interactivo",
     start: 0.62,
-    end: 0.8,
+    end: 0.75,
     darkTheme: true,
   },
   {
     id: "acto-5-trabajo-pesado",
     index: "05",
     name: "Trabajo Pesado",
-    start: 0.8,
-    end: 0.9,
+    start: 0.75,
+    end: 0.88,
     darkTheme: false,
   },
   {
     id: "acto-6-flota-contacto",
     index: "06",
     name: "Flota Propia",
-    start: 0.9,
+    start: 0.88,
     end: 1.0,
     darkTheme: false,
   },
@@ -108,19 +108,26 @@ export function smoothstep(t: number): number {
   return c * c * (3 - 2 * c);
 }
 
-/** Act 1 (0.00 -> 0.18): Crane lowers the "I" cube onto the truck */
+/** Act 1 (0.00 -> 0.18): Crane lowers the "I" cube onto the truck roof */
 export function getCubeDropProgress(p: number): number {
   return smoothstep(rangeProgress(p, 0.02, 0.165));
 }
 
-/** Act 2 (0.18 -> 0.35): Rear truck doors swing open */
+/** Act 2 (0.175 -> 0.23): Rear double doors behind camion.glb swing wide open outward */
 export function getTruckDoorProgress(p: number): number {
-  return smoothstep(rangeProgress(p, 0.18, 0.235));
+  return smoothstep(rangeProgress(p, 0.175, 0.228));
 }
 
-/** Act 3 (0.35 -> 0.57): Tower rises floor by floor (001 -> 640 days) */
+/** Act 2 (0.224 -> 0.288): Brief dark interior blackout as camera flies through the cargo truck */
+export function getTunnelDarkenFactor(p: number): number {
+  const enter = smoothstep(rangeProgress(p, 0.224, 0.252));
+  const exit = smoothstep(rangeProgress(p, 0.262, 0.288));
+  return clamp01(enter * (1 - exit));
+}
+
+/** Act 3 (0.36 -> 0.60): Tower rises floor by floor (001 -> 640 days) */
 export function getTowerBuildProgress(p: number): number {
-  return rangeProgress(p, 0.36, 0.575);
+  return rangeProgress(p, 0.36, 0.6);
 }
 
 export function getTowerDays(p: number): number {
@@ -137,28 +144,35 @@ export function getTowerStageIndex(days: number): number {
   return 3;
 }
 
-/** Smooth Day -> Deep Night Blue transition right as counter hits 640 (55% -> 62%), staying night through Act 4 */
+/**
+ * Smooth Day (#e8ecef) -> Night (#0b1120) transition tightly synced between
+ * Day 480 and Day 640 of the tower counter (~54% -> 60% scroll), staying dark
+ * through Act 4 and resetting behind the 72%–78% diagonal orange wipe.
+ */
 export function getNightFactor(p: number): number {
-  const enterNight = smoothstep(rangeProgress(p, 0.545, 0.615));
-  const exitNight = smoothstep(rangeProgress(p, 0.81, 0.855));
+  const exactDays =
+    TOWER_DAYS_MIN +
+    getTowerBuildProgress(p) * (TOWER_DAYS_MAX - TOWER_DAYS_MIN);
+  const enterNight = smoothstep(rangeProgress(exactDays, 480, 640));
+  const exitNight = smoothstep(rangeProgress(p, 0.742, 0.768));
   return clamp01(enterNight * (1 - exitNight));
 }
 
-/** Act 4 (0.62 -> 0.80): Sliding orange-rimmed drawer apartment */
+/** Act 4 (0.62 -> 0.75): Sliding orange-rimmed drawer apartment */
 export function getDrawerSlideProgress(p: number): number {
-  const open = smoothstep(rangeProgress(p, 0.625, 0.685));
-  const close = smoothstep(rangeProgress(p, 0.785, 0.83));
+  const open = smoothstep(rangeProgress(p, 0.618, 0.665));
+  const close = smoothstep(rangeProgress(p, 0.735, 0.762));
   return clamp01(open * (1 - close));
 }
 
 /** Interactive Html tags enabled during Act 4 */
 export function isDrawerInteractive(p: number): boolean {
-  return p >= 0.645 && p <= 0.795;
+  return p >= 0.63 && p <= 0.735;
 }
 
-/** Act 5 (0.80 -> 0.86): Diagonal orange wipe sweep across viewport */
+/** Act 5 entry (0.72 -> 0.78): Diagonal #ff3d00 wipe covers nocturnal 3D exit before revealing "TRABAJO PESADO." */
 export function getOrangeWipeProgress(p: number): number {
-  return rangeProgress(p, 0.785, 0.865);
+  return rangeProgress(p, 0.72, 0.78);
 }
 
 /** Active act index (0..5) derived cleanly from scroll progress */
@@ -166,7 +180,7 @@ export function getActIndexFromProgress(p: number): number {
   if (p < 0.18) return 0;
   if (p < 0.35) return 1;
   if (p < 0.62) return 2;
-  if (p < 0.8) return 3;
-  if (p < 0.9) return 4;
+  if (p < 0.75) return 3;
+  if (p < 0.88) return 4;
   return 5;
 }

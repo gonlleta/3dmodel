@@ -162,11 +162,11 @@ export function ScrollProvider({ children }: { children: React.ReactNode }) {
       clampedIndex === 0
         ? 0
         : clampedIndex === 3
-          ? 0.71
+          ? 0.67
           : clampedIndex === 4
-            ? 0.87
+            ? 0.81
             : clampedIndex === 5
-              ? 0.96
+              ? 0.94
               : act.start + 0.02;
 
     const maxScroll = Math.max(
